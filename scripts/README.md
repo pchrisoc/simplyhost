@@ -38,6 +38,8 @@ Each recurring Windows tool offers to save a `sh-NAME` command in `$PROFILE.Curr
 
 ## Available tools
 
+For the separate DietPi/Raspberry Pi field computer, run `simplydeck.sh` as the intended normal user. It opens the interactive SimplyDeck module menu and delegates to [pchrisoc/SimplyDeck](https://github.com/pchrisoc/SimplyDeck), rather than modifying the standalone Neovim installer. `bash -s -- --profile simplydeck --dry-run` previews a piped setup; `--apply` explicitly authorizes installation. See the SimplyDeck installation guide for module deselection, rollback and optional YubiKey tools.
+
 | Script | Usage and behavior |
 | --- | --- |
 | `iterm2.sh` | Installs the captured macOS profile; `--apply-globals` applies appearance settings with iTerm2 closed. See Terminal setup below. |

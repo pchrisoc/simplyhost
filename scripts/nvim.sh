@@ -1,8 +1,20 @@
 #!/bin/bash
 set -euo pipefail
 
-# Keep the invoking shell's PATH before this installer adds private directories.
-original_path="$PATH"
+fail() { printf 'Error: %s\n' "$*" >&2; exit 1; }
+
+launch=1
+case "${1:-}" in
+  '') ;;
+  --no-launch) launch=0 ;;
+  --help|-h) printf 'Usage: nvim.sh [--no-launch]\nInstall Neovim and SimplyHost LazyVim for the current user.\n'; exit 0 ;;
+  *) fail "Unknown argument: $1" ;;
+esac
+[[ $# -le 1 ]] || fail 'Too many arguments.'
+if [[ $EUID -eq 0 && -n ${SUDO_USER:-} && $SUDO_USER != root ]]; then
+  fail 'Run this installer without sudo; it requests sudo only for system packages.'
+fi
+export PATH="$HOME/.local/bin:$PATH"
 
 logo() {
   printf '\033[2J\033[H'
@@ -48,6 +60,101 @@ backup_path() {
   mv -- "$original" "$backup"
   printf 'Backed up %s to %s\n' "$original" "$backup"
 }
+
+# Compare numeric version components without GNU sort -V (unavailable on macOS).
+version_at_least() {
+  local value="$1" major minor patch
+  [[ $value =~ ([0-9]+)\.([0-9]+)\.([0-9]+) ]] || return 1
+  major=${BASH_REMATCH[1]}; minor=${BASH_REMATCH[2]}; patch=${BASH_REMATCH[3]}
+  (( 10#$major > $2 || (10#$major == $2 && (10#$minor > $3 || (10#$minor == $3 && 10#$patch >= $4))) ))
+}
+
+as_root() {
+  if [[ $EUID -eq 0 ]]; then
+    "$@"
+  elif command -v sudo >/dev/null 2>&1; then
+    if ( : </dev/tty ) 2>/dev/null; then
+      sudo "$@" </dev/tty
+    else
+      sudo -n "$@"
+    fi
+  else
+    fail 'Missing system dependencies and sudo. Ask an administrator to install the packages listed above, then rerun as your own user.'
+  fi
+}
+
+ensure_dependencies() {
+  local platform="$1" i
+  local commands=(git curl tar gzip cc make rg unzip xz python3)
+  local apt_packages=(git curl tar gzip build-essential build-essential ripgrep unzip xz-utils python3)
+  local brew_packages=(git curl gnu-tar gzip '' '' ripgrep unzip xz python)
+  local missing=() packages=()
+  for ((i=0; i<${#commands[@]}; i++)); do
+    if ! command -v "${commands[i]}" >/dev/null 2>&1; then
+      missing+=("${commands[i]}")
+      if [[ $platform == linux ]]; then packages+=("${apt_packages[i]}")
+      elif [[ -n ${brew_packages[i]} ]]; then packages+=("${brew_packages[i]}"); fi
+    fi
+  done
+  if ! command -v fd >/dev/null 2>&1 && ! command -v fdfind >/dev/null 2>&1; then
+    missing+=(fd)
+    if [[ $platform == linux ]]; then packages+=(fd-find); else packages+=(fd); fi
+  fi
+  if [[ $platform == linux ]] && command -v apt-get >/dev/null 2>&1 && [[ ! -s /etc/ssl/certs/ca-certificates.crt ]]; then
+    missing+=(ca-certificates); packages+=(ca-certificates)
+  fi
+  if ((${#missing[@]})); then
+    printf 'Missing dependencies: %s\n' "${missing[*]}"
+    if [[ $platform == linux ]] && command -v apt-get >/dev/null 2>&1; then
+      printf 'Installing Debian/Ubuntu packages: %s\n' "${packages[*]}"
+      as_root apt-get update || fail 'apt-get update failed. Check network and administrator permissions.'
+      as_root apt-get install -y --no-install-recommends "${packages[@]}" || fail 'Dependency installation failed; existing Neovim config was not changed.'
+    elif [[ $platform == macos ]] && command -v brew >/dev/null 2>&1; then
+      command -v cc >/dev/null 2>&1 && command -v make >/dev/null 2>&1 || fail 'Install Xcode Command Line Tools (xcode-select --install) first.'
+      ((${#packages[@]})) && brew install "${packages[@]}"
+    else
+      fail "Install the missing dependencies with your system package manager: ${missing[*]}"
+    fi
+  fi
+  hash -r
+  for i in "${commands[@]}"; do command -v "$i" >/dev/null 2>&1 || fail "Dependency still unavailable: $i"; done
+  version_at_least "$(git --version)" 2 19 0 || fail 'LazyVim requires Git 2.19 or newer. Upgrade Git and retry.'
+  if ! command -v fd >/dev/null 2>&1; then
+    command -v fdfind >/dev/null 2>&1 || fail 'fd/fdfind is still unavailable.'
+    mkdir -p "$HOME/.local/bin"
+    [[ ! -e $HOME/.local/bin/fd && ! -L $HOME/.local/bin/fd ]] || fail 'Existing ~/.local/bin/fd is not executable; inspect it before retrying.'
+    ln -s "$(command -v fdfind)" "$HOME/.local/bin/fd"
+  fi
+}
+
+# Debian 13 ships tree-sitter 0.22; current parser builds need >= 0.26.1.
+# Use a versioned official binary, verified against its release SHA-256.
+ensure_tree_sitter() (
+  set -euo pipefail
+  if command -v tree-sitter >/dev/null 2>&1 && version_at_least "$(tree-sitter --version)" 0 26 1; then return 0; fi
+  local platform="$1" arch digest asset staging target actual
+  case "$platform:$(uname -m)" in
+    linux:aarch64|linux:arm64) arch=arm64; digest=98a710e8ab9d502c50b02acd32d553c5fb5d00285cd458e5907af8a580c5a4ea ;;
+    linux:x86_64|linux:amd64) arch=x64; digest=d74182fffbf441f247371ad6af77d99b10ac9f788d7e068e4b44992d9d6d7c26 ;;
+    macos:arm64|macos:aarch64) arch=arm64; digest=823254eac2a9d006ed03a74181265249cdaf597b17bd808adc63610c447bb0bf ;;
+    macos:x86_64|macos:amd64) arch=x64; digest=2162760bd371b4157b26b363550d5dacbfefc359fa85e6e9ac4b31e9e717add8 ;;
+    *) fail 'Install tree-sitter CLI >= 0.26.1 for your architecture, then retry.' ;;
+  esac
+  asset="tree-sitter-$platform-$arch.gz"
+  staging=$(mktemp -d)
+  trap 'rm -rf -- "$staging"' EXIT
+  curl -fsSL "https://github.com/tree-sitter/tree-sitter/releases/download/v0.26.1/$asset" -o "$staging/$asset"
+  actual=$(python3 -c 'import hashlib,sys; print(hashlib.sha256(open(sys.argv[1], "rb").read()).hexdigest())' "$staging/$asset")
+  [[ $actual == "$digest" ]] || fail 'Tree-sitter checksum mismatch; refusing to install.'
+  gzip -dc "$staging/$asset" > "$staging/tree-sitter"
+  chmod +x "$staging/tree-sitter"
+  version_at_least "$("$staging/tree-sitter" --version)" 0 26 1 || fail 'Downloaded tree-sitter failed version validation.'
+  target="$HOME/.local/bin/tree-sitter"
+  mkdir -p "$(dirname "$target")"
+  if [[ -e $target || -L $target ]]; then backup_path "$target"; fi
+  mv "$staging/tree-sitter" "$target"
+  printf 'Installed tree-sitter CLI in ~/.local/bin.\n'
+)
 
 # Stage the saved SimplyHost config before moving any existing user files.
 # A subshell keeps cleanup local to this function, including on failure.
@@ -112,7 +219,7 @@ install_neovim_archive() (
   curl -fsSL "https://github.com/neovim/neovim/releases/latest/download/${asset}.tar.gz" \
     -o "$staging/neovim.tar.gz"
   tar -xzf "$staging/neovim.tar.gz" -C "$staging"
-  "$staging/$asset/bin/nvim" --version >/dev/null
+  validate_neovim "$staging/$asset/bin/nvim"
   target="$HOME/.local/share/simplyhost/$asset"
   mkdir -p "$(dirname "$target")" "$HOME/.local/bin"
   if [[ -e "$target" || -L "$target" ]]; then backup_path "$target"; fi
@@ -153,59 +260,37 @@ persist_neovim_path() {
   done
 }
 
-expose_neovim_command() {
-  local executable="$1" parent_path="$2" link=/usr/local/bin/nvim
-  # If the original PATH already resolves nvim, no global link is necessary.
-  if (export PATH="$parent_path"; command -v nvim >/dev/null 2>&1); then
-    return 0
-  fi
-  case ":$parent_path:" in
-    *:/usr/local/bin:*) ;;
-    *)
-      printf '/usr/local/bin is not on your current PATH; cannot expose nvim to this shell automatically.\n' >&2
-      return 1
-      ;;
-  esac
-  if [[ -e "$link" || -L "$link" ]]; then
-    printf 'Cannot create %s: a file already exists there. It was not replaced.\n' "$link" >&2
-    return 1
-  fi
-  if [[ -d /usr/local/bin && -w /usr/local/bin ]]; then
-    ln -s "$executable" "$link"
-  else
-    if ! command -v sudo >/dev/null 2>&1; then
-      printf 'sudo is required to create %s.\n' "$link" >&2
-      return 1
-    fi
-    printf 'Creating %s so nvim works in your current shell.\n' "$link"
-    sudo -v </dev/tty
-    sudo mkdir -p /usr/local/bin
-    sudo ln -s "$executable" "$link"
-  fi
-  if ! (export PATH="$parent_path"; command -v nvim >/dev/null 2>&1); then
-    printf 'Neovim is still unavailable on the original PATH.\n' >&2
-    return 1
-  fi
-  printf 'nvim is now available from your current shell.\n'
+neovim_compatible() {
+  local output
+  output=$("$1" --version) || return 1
+  version_at_least "${output%%$'\n'*}" 0 11 2 && [[ $output == *LuaJIT* ]]
+}
+
+validate_neovim() {
+  neovim_compatible "$1" || fail "LazyVim requires Neovim >= 0.11.2 with LuaJIT; incompatible executable: $1"
 }
 
 ensure_neovim() {
   local platform="$1" architecture candidate
+  local existing=''
   if command -v nvim >/dev/null 2>&1; then
-    printf 'Neovim already installed: %s\n' "$(command -v nvim)"
-    candidate=$(command -v nvim)
-    if [[ "$candidate" == */* ]]; then persist_neovim_path "$(dirname "$candidate")"; fi
-    return 0
+    existing=$(command -v nvim)
+    if neovim_compatible "$existing"; then
+      printf 'Neovim already installed: %s\n' "$existing"
+      if [[ "$existing" == */* ]]; then persist_neovim_path "$(dirname "$existing")"; fi
+      return 0
+    fi
+    printf 'Existing Neovim is incompatible: %s; looking for a user-local alternative.\n' "$existing"
   fi
   for candidate in "$HOME/.local/bin/nvim" /opt/nvim-linux-x86_64/bin/nvim /opt/nvim-linux-arm64/bin/nvim; do
-    if [[ -x "$candidate" ]]; then
+    if [[ -x "$candidate" ]] && neovim_compatible "$candidate"; then
       export PATH="$(dirname "$candidate"):$PATH"
       printf 'Found existing Neovim: %s\n' "$candidate"
       persist_neovim_path "$(dirname "$candidate")"
       return 0
     fi
   done
-  if [[ "$platform" == macos ]] && command -v brew >/dev/null 2>&1; then
+  if [[ "$platform" == macos && -z $existing ]] && command -v brew >/dev/null 2>&1; then
     brew install neovim
   else
     case "$(uname -m)" in
@@ -221,12 +306,21 @@ ensure_neovim() {
     export PATH="$HOME/.local/bin:$PATH"
     printf 'Neovim installed in ~/.local/bin.\n'
   fi
+  validate_neovim "$(command -v nvim)"
   persist_neovim_path "$(dirname "$(command -v nvim)")"
 }
 
 platform=$(detect_os)
 printf 'Detected OS: %s · CPU: %s\n' "$platform" "$(uname -m)"
+ensure_dependencies "$platform"
+ensure_tree_sitter "$platform"
+hash -r
 ensure_neovim "$platform"
-expose_neovim_command "$(command -v nvim)" "$original_path"
+persist_neovim_path "$HOME/.local/bin"
 install_lazyvim
-nvim </dev/tty
+printf 'Setup complete. For this shell, if needed: export PATH="$HOME/.local/bin:$PATH"\n'
+if [[ $launch -eq 1 ]] && ( : </dev/tty ) 2>/dev/null; then
+  nvim </dev/tty
+else
+  printf 'Run nvim to initialize plugins, then :LazyHealth to check the installation.\n'
+fi

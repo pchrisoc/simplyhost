@@ -11,16 +11,33 @@ mini.hipatterns, and VS Code integration. LazyVim supplies its default plugins.
 
 `scripts/nvim.sh` automatically detects Linux (including WSL) or macOS and installs this directory in
 `${XDG_CONFIG_HOME:-~/.config}/nvim`. The installer checks for an existing Neovim
-executable before installing anything. Linux and Mac downloads support x86_64
-and ARM64; macOS uses Homebrew when available. Archive installs use
-`~/.local/bin/nvim`. The installer saves the Neovim executable directory in Bash
-or Zsh startup files, including when repairing an existing installation outside
-PATH. Repeated runs do not duplicate the same export. If Neovim is unavailable on
-the invoking shell's original PATH, the installer also creates
-`/usr/local/bin/nvim` as a link to the executable, requesting sudo when necessary.
-This makes the command available immediately after a piped installation, without
-restarting the shell. The installer verifies `/usr/local/bin` is on that original
-PATH and refuses to overwrite an existing file or link.
+executable before installing Neovim and requires version 0.11.2+ with LuaJIT.
+Linux and Mac downloads support x86_64 and ARM64; macOS uses Homebrew when
+available. Archive installs use `~/.local/bin/nvim`. On apt-based systems
+(including minimal DietPi/Debian 13 ARM64), the installer detects missing Git,
+curl, certificate bundle, compiler/build tools, ripgrep, fd, tar/gzip, unzip,
+xz and Python 3, and installs them through apt. It uses sudo only for package
+installation when invoked as a non-root user. Run it as the intended user,
+not via sudo; if sudo is unavailable, an administrator must install missing
+system packages. Debian's `fdfind` is exposed as a user-local `fd` link.
+Git 2.19+ is verified before config changes. Tree-sitter CLI 0.26.1+ is required;
+when missing or outdated, a checksum-verified official 0.26.1 binary is
+installed in the user's local bin directory (Debian 13's packaged CLI is older).
+Other Linux distributions without apt should install missing system
+dependencies with their own package manager. macOS can use Homebrew.
+Language-specific SDKs and Mason-installed tools have additional requirements;
+run `:LazyHealth` after first launch.
+
+The installer saves executable directories in Bash or Zsh startup files,
+without duplicate exports on repeat runs. It does not create system-wide links
+to user-owned executables. If the current shell cannot find nvim after a piped
+install, run `export PATH="$HOME/.local/bin:$PATH"` or open a new shell.
+An older system Neovim is left untouched when a compatible user-local archive
+can be installed; an existing conflicting local file is not overwritten.
+Use `bash scripts/nvim.sh --no-launch` (or
+`curl -fsSL https://scripts.simplyhost.org/nvim.sh | bash -s -- --no-launch`)
+to install without opening Neovim. Without a controlling terminal the
+installer also skips launch automatically.
 
 If LazyVim is already configured, only `colorscheme.lua`, `completion.lua`,
 `dashboard.lua`, `simplyhost-options.lua`, `markdown-view.lua`, and

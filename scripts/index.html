@@ -126,6 +126,8 @@
         return null;
       }
       if (['ps1', 'bat', 'cmd', 'vbs', 'wsf'].includes(ext)) return null;
+      if (name === 'simplydeck.sh') return {file: name, arguments: '', note: 'DietPi / Raspberry Pi installer'};
+      if (/^simplydeck-[a-z]+\.sh$/.test(name)) return {file: name, arguments: '', note: 'DietPi / Raspberry Pi · SimplyDeck installed'};
       return {file: name, arguments: '', note: name === 'iterm2.sh' ? 'macOS only' : name === 'docker.sh' ? 'Debian / Ubuntu only' : ''};
     }
     function availableScripts() {
@@ -150,6 +152,7 @@
         return '';
       }
       const shell = {sh: 'bash', bash: 'bash', zsh: 'zsh', fish: 'fish'}[ext];
+      if (shell && /^simplydeck(?:-[a-z]+)?\.sh$/.test(name)) return 'curl -fsSL ' + url + ' -o /tmp/' + downloadName + ' && bash /tmp/' + downloadName;
       if (shell) return 'curl -fsSL ' + url + ' | ' + shell;
       const runtime = {py: 'python3', js: 'node', mjs: 'node', cjs: 'node', rb: 'ruby', pl: 'perl', php: 'php', lua: 'lua', r: 'Rscript', swift: 'swift'}[ext];
       const download = 'curl -fsSL ' + url + ' -o ' + downloadName;

@@ -59,6 +59,50 @@ For the separate DietPi/Raspberry Pi field computer, run `simplydeck.sh` as the 
 
 `nvim.sh` and `nvim.ps1` install the same SimplyHost Neovim configuration on their respective systems. `template.sh` is the starter template.
 
+### SimplyDeck utilities (DietPi / Raspberry Pi)
+
+Install or update using [simplydeck.sh](https://scripts.simplyhost.org/simplydeck.sh) first. Each of the 28 launchers below invokes the installed canonical `simplydeck` command with the same checkbox menu and explicit action flags. They do not install software automatically or overwrite the existing SimplyHost server scripts. Run as your normal user; changing actions require confirmation or `--apply`.
+
+```bash
+curl -fsSL https://scripts.simplyhost.org/simplydeck-power.sh -o /tmp/simplydeck-power.sh
+bash /tmp/simplydeck-power.sh
+# Explicit preview without changes:
+bash /tmp/simplydeck-power.sh --select status --dry-run
+```
+
+| Hosted script | Function |
+| --- | --- |
+| [simplydeck-doctor.sh](https://scripts.simplyhost.org/simplydeck-doctor.sh) | System diagnostics and repair |
+| [simplydeck-update.sh](https://scripts.simplyhost.org/simplydeck-update.sh) | Software and firmware updates |
+| [simplydeck-backup.sh](https://scripts.simplyhost.org/simplydeck-backup.sh) | Configuration backup and restoration |
+| [simplydeck-power.sh](https://scripts.simplyhost.org/simplydeck-power.sh) | Battery and power-saving profiles |
+| [simplydeck-desktop.sh](https://scripts.simplyhost.org/simplydeck-desktop.sh) | Wayland and dashboard management |
+| [simplydeck-clean.sh](https://scripts.simplyhost.org/simplydeck-clean.sh) | Safe storage cleanup |
+| [simplydeck-status.sh](https://scripts.simplyhost.org/simplydeck-status.sh) | Live system resource monitor |
+| [simplydeck-wifi.sh](https://scripts.simplyhost.org/simplydeck-wifi.sh) | Wi-Fi connection manager (NetworkManager) |
+| [simplydeck-network.sh](https://scripts.simplyhost.org/simplydeck-network.sh) | Network diagnostics |
+| [simplydeck-vpn.sh](https://scripts.simplyhost.org/simplydeck-vpn.sh) | WireGuard VPN management |
+| [simplydeck-hotspot.sh](https://scripts.simplyhost.org/simplydeck-hotspot.sh) | Portable Wi-Fi hotspot (NetworkManager) |
+| [simplydeck-ssh.sh](https://scripts.simplyhost.org/simplydeck-ssh.sh) | Saved SSH connections |
+| [simplydeck-bluetooth.sh](https://scripts.simplyhost.org/simplydeck-bluetooth.sh) | Bluetooth device manager |
+| [simplydeck-hardware.sh](https://scripts.simplyhost.org/simplydeck-hardware.sh) | Connected hardware discovery |
+| [simplydeck-gps.sh](https://scripts.simplyhost.org/simplydeck-gps.sh) | GPS position and route recording |
+| [simplydeck-mesh.sh](https://scripts.simplyhost.org/simplydeck-mesh.sh) | Meshtastic messaging and nodes |
+| [simplydeck-sensors.sh](https://scripts.simplyhost.org/simplydeck-sensors.sh) | Environmental sensor readings |
+| [simplydeck-arduino.sh](https://scripts.simplyhost.org/simplydeck-arduino.sh) | Arduino serial and development tools |
+| [simplydeck-maps.sh](https://scripts.simplyhost.org/simplydeck-maps.sh) | Offline map management |
+| [simplydeck-weather.sh](https://scripts.simplyhost.org/simplydeck-weather.sh) | Local weather station readings |
+| [simplydeck-radio.sh](https://scripts.simplyhost.org/simplydeck-radio.sh) | Radio device management |
+| [simplydeck-notes.sh](https://scripts.simplyhost.org/simplydeck-notes.sh) | Offline notes and field journal |
+| [simplydeck-files.sh](https://scripts.simplyhost.org/simplydeck-files.sh) | Terminal file manager |
+| [simplydeck-sync.sh](https://scripts.simplyhost.org/simplydeck-sync.sh) | SimplyHost data synchronization |
+| [simplydeck-security.sh](https://scripts.simplyhost.org/simplydeck-security.sh) | Optional YubiKey management |
+| [simplydeck-apps.sh](https://scripts.simplyhost.org/simplydeck-apps.sh) | Modular application installer |
+| [simplydeck-display.sh](https://scripts.simplyhost.org/simplydeck-display.sh) | Screen brightness and configuration |
+| [simplydeck-theme.sh](https://scripts.simplyhost.org/simplydeck-theme.sh) | Terminal appearance and customization |
+
+Read the [SimplyDeck CLI documentation](https://github.com/pchrisoc/SimplyDeck/blob/main/docs/CLI.md) for dependencies, action IDs and parameters.
+
 ## Repeat commands
 
 The Bash tools except the one-time Docker installer offer to add a function such as `sh-backup` or `sh-health` to `~/.bashrc`. This is opt-in and defaults to no. The script is copied to `~/.local/share/simplyhost/scripts/`; a piped invocation downloads a persistent copy. Repeating the installation does not duplicate the same function. Moving the repository afterward does not break the saved command.

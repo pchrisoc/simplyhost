@@ -63,7 +63,7 @@ For the separate DietPi/Raspberry Pi field computer, run `sd-install.sh` as the 
 
 Use the **SimplyDeck** category in the web catalog to browse utilities grouped by function. Previous SimplyDeck script URLs redirect to their corresponding `sd-*.sh` names.
 
-Install or update using [sd-install.sh](https://scripts.simplyhost.org/sd-install.sh) first. All SimplyDeck interactive screens use the original SimplyHost ASCII header, with a compact fallback for small terminals. Each of the 28 launchers below invokes the installed canonical `simplydeck` command with the same checkbox menu and explicit action flags. They do not install software automatically or overwrite the existing SimplyHost server scripts. Run as your normal user; changing actions require confirmation or `--apply`.
+Install or update using [sd-install.sh](https://scripts.simplyhost.org/sd-install.sh) first. All SimplyDeck interactive screens use the original SimplyHost ASCII header, with a compact fallback for small terminals. Each of the 29 launchers below invokes the installed canonical `simplydeck` command with the same checkbox menu and explicit action flags. They do not install software automatically or overwrite the existing SimplyHost server scripts. Run as your normal user; changing actions require confirmation or `--apply`.
 
 ```bash
 curl -fsSL https://scripts.simplyhost.org/sd-power.sh -o /tmp/sd-power.sh
@@ -71,6 +71,21 @@ bash /tmp/sd-power.sh
 # Explicit preview without changes:
 bash /tmp/sd-power.sh --select status --dry-run
 ```
+
+#### SimplyHost-themed local console login
+
+Update SimplyDeck, then run as the intended normal login user:
+
+```bash
+sd login --select enable --apply
+sd login --select status
+```
+
+The new welcome menu runs on physical tty1 only after manual login, defaults to
+terminal mode, and starts a themed Labwc session and dashboard only if GUI is
+selected. See [sd-login.sh](https://scripts.simplyhost.org/sd-login.sh) for the
+hosted menu, or use `sd login --select disable --apply` to remove the hook.
+Existing SSH and normal Labwc configuration are preserved.
 
 #### Starter template for new scripts
 
@@ -99,6 +114,7 @@ shared Python menu and action registry, with a thin hosted `sd-*.sh` launcher.
 | [sd-update.sh](https://scripts.simplyhost.org/sd-update.sh) | Software and firmware updates |
 | [sd-backup.sh](https://scripts.simplyhost.org/sd-backup.sh) | Configuration backup and restoration |
 | [sd-power.sh](https://scripts.simplyhost.org/sd-power.sh) | Battery and power-saving profiles |
+| [sd-login.sh](https://scripts.simplyhost.org/sd-login.sh) | Themed local login and GUI/terminal choice |
 | [sd-desktop.sh](https://scripts.simplyhost.org/sd-desktop.sh) | Wayland and dashboard management |
 | [sd-clean.sh](https://scripts.simplyhost.org/sd-clean.sh) | Safe storage cleanup |
 | [sd-status.sh](https://scripts.simplyhost.org/sd-status.sh) | Live system resource monitor |

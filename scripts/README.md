@@ -63,7 +63,7 @@ For the separate DietPi/Raspberry Pi field computer, run `sd-install.sh` as the 
 
 Use the **SimplyDeck** category in the web catalog to browse utilities grouped by function. Previous SimplyDeck script URLs redirect to their corresponding `sd-*.sh` names.
 
-Install or update using [sd-install.sh](https://scripts.simplyhost.org/sd-install.sh) first. All SimplyDeck interactive screens use the original SimplyHost ASCII header, with a compact fallback for small terminals. Each of the 29 launchers below invokes the installed canonical `simplydeck` command with the same checkbox menu and explicit action flags. They do not install software automatically or overwrite the existing SimplyHost server scripts. Run as your normal user; changing actions require confirmation or `--apply`.
+Install or update using [sd-install.sh](https://scripts.simplyhost.org/sd-install.sh) first. The installed SimplyDeck interactive screens use the custom SimplyDeck ASCII header and SimplyHost colors, with a compact fallback for small terminals. Each of the 30 launchers below invokes the installed canonical `simplydeck` command with the same checkbox menu and explicit action flags. They do not install software automatically or overwrite the existing SimplyHost server scripts. Run as your normal user; changing actions require confirmation or `--apply`.
 
 ```bash
 curl -fsSL https://scripts.simplyhost.org/sd-power.sh -o /tmp/sd-power.sh
@@ -117,6 +117,7 @@ shared Python menu and action registry, with a thin hosted `sd-*.sh` launcher.
 | [sd-login.sh](https://scripts.simplyhost.org/sd-login.sh) | Themed local login and GUI/terminal choice |
 | [sd-desktop.sh](https://scripts.simplyhost.org/sd-desktop.sh) | Wayland and dashboard management |
 | [sd-clean.sh](https://scripts.simplyhost.org/sd-clean.sh) | Safe storage cleanup |
+| [sd-dashboard.sh](https://scripts.simplyhost.org/sd-dashboard.sh) | Shared terminal and Qt monitoring dashboard, TOML validation and rollback |
 | [sd-status.sh](https://scripts.simplyhost.org/sd-status.sh) | Live system resource monitor |
 | [sd-wifi.sh](https://scripts.simplyhost.org/sd-wifi.sh) | Wi-Fi connection manager (NetworkManager) |
 | [sd-network.sh](https://scripts.simplyhost.org/sd-network.sh) | Network diagnostics |

@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# SimplyDeck installer (SimplyHost): 29-command control center, SimplyDeck logo, SimplyHost colors and keyboard checkboxes.
+# SimplyDeck installer (SimplyHost): 30-command control center, SimplyDeck logo, SimplyHost colors and keyboard checkboxes.
 set -Eeuo pipefail
 if [[ ${EUID} == 0 ]]; then
   echo 'Run SimplyDeck setup as your regular user, not sudo/root. It requests sudo only for system installation.' >&2
@@ -16,7 +16,7 @@ if [[ -n ${BASH_SOURCE[0]:-} && -f ${BASH_SOURCE[0]} ]]; then
   fi
 fi
 # Default to the tested release; --ref=main explicitly opts into the latest development revision.
-ref=96c0efaeaf6eec8b4d43fab6e41e362c5a5f219f
+ref=9f9159af77dbeaca8d30fdc308fccada641d910a
 # Accept a deliberate override for testing or installing a previous release.
 if [[ ${1:-} == --ref=* ]]; then ref="${1#*=}"; shift; fi
 [[ "$ref" == main || "$ref" =~ ^[a-f0-9]{40}$ ]] || { echo 'Invalid SimplyDeck ref' >&2; exit 2; }

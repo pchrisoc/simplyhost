@@ -72,6 +72,27 @@ bash /tmp/sd-power.sh
 bash /tmp/sd-power.sh --select status --dry-run
 ```
 
+#### Starter template for new scripts
+
+[**sd-template.sh**](https://scripts.simplyhost.org/sd-template.sh) is a standalone
+Bash 4.3+ starter. It provides the original SimplyHost ASCII header, compact
+display fallback, and an arrow-key checkbox menu (Space toggles, Enter confirms,
+A selects/clears all, Esc cancels). It does not depend on an installed SimplyDeck.
+
+```bash
+curl -fsSL https://scripts.simplyhost.org/sd-template.sh -o sd-my-feature.sh
+bash sd-my-feature.sh
+bash sd-my-feature.sh --list
+bash sd-my-feature.sh --select system,storage --dry-run
+bash sd-my-feature.sh --select system --apply
+```
+
+For new standalone scripts, copy it and update the customization section:
+`TITLE`, `ACTION_IDS`, `ACTION_LABELS`, `DEFAULT_IDS`, and `run_action()`.
+All operations default to preview and require explicit `--apply` to execute.
+New installed SimplyDeck command groups should instead use the existing
+shared Python menu and action registry, with a thin hosted `sd-*.sh` launcher.
+
 | Hosted script | Function |
 | --- | --- |
 | [sd-doctor.sh](https://scripts.simplyhost.org/sd-doctor.sh) | System diagnostics and repair |

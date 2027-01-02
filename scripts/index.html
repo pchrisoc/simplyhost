@@ -127,11 +127,15 @@
     const clearSelection = document.getElementById('clear-selection');
     const deckGroups = [
       [
-        "Setup",
+        "Setup & templates",
         [
           [
             "install",
             "Install or update SimplyDeck"
+          ],
+          [
+            "template",
+            "Standalone header and checkbox script template"
           ]
         ]
       ],
@@ -413,7 +417,7 @@
         sections.push(host);
       }
       if (decks.length) {
-        const deck = section('SimplyDeck', 'DietPi / Raspberry Pi. Install SimplyDeck first, then run any utility with its interactive checkbox menu.');
+        const deck = section('SimplyDeck', 'DietPi / Raspberry Pi. Install SimplyDeck to run its utilities. The reusable script template runs standalone.');
         const available = new Set(decks);
         for (const [title, items] of deckGroups) {
           const names = items.map(([id]) => 'sd-' + id + '.sh').filter(name => available.has(name));

@@ -63,7 +63,7 @@ For the separate DietPi/Raspberry Pi field computer, run `sd-install.sh` as the 
 
 Use the **SimplyDeck** category in the web catalog to browse utilities grouped by function. Previous SimplyDeck script URLs redirect to their corresponding `sd-*.sh` names.
 
-Install or update using [sd-install.sh](https://scripts.simplyhost.org/sd-install.sh) first. Each of the 28 launchers below invokes the installed canonical `simplydeck` command with the same checkbox menu and explicit action flags. They do not install software automatically or overwrite the existing SimplyHost server scripts. Run as your normal user; changing actions require confirmation or `--apply`.
+Install or update using [sd-install.sh](https://scripts.simplyhost.org/sd-install.sh) first. All SimplyDeck interactive screens use the original SimplyHost ASCII header, with a compact fallback for small terminals. Each of the 28 launchers below invokes the installed canonical `simplydeck` command with the same checkbox menu and explicit action flags. They do not install software automatically or overwrite the existing SimplyHost server scripts. Run as your normal user; changing actions require confirmation or `--apply`.
 
 ```bash
 curl -fsSL https://scripts.simplyhost.org/sd-power.sh -o /tmp/sd-power.sh

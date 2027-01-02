@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Standalone SimplyDeck bootstrap; also works from a local checkout.
+# SimplyDeck installer (SimplyHost): 28-command control center and keyboard checkboxes.
 set -Eeuo pipefail
 if [[ ${EUID} == 0 ]]; then
   echo 'Run SimplyDeck setup as your regular user, not sudo/root. It requests sudo only for system installation.' >&2
@@ -15,8 +15,9 @@ if [[ -n ${BASH_SOURCE[0]:-} && -f ${BASH_SOURCE[0]} ]]; then
     exec python3 -I "$parent/setup.py" "$@"
   fi
 fi
-ref=main
-# Optional commit pin, used by the published SimplyHost bootstrap.
+# Default to the tested release; --ref=main explicitly opts into the latest development revision.
+ref=aee8fe2774418e939ad1d7002f21169f1d721ff2
+# Accept a deliberate override for testing or installing a previous release.
 if [[ ${1:-} == --ref=* ]]; then ref="${1#*=}"; shift; fi
 [[ "$ref" == main || "$ref" =~ ^[a-f0-9]{40}$ ]] || { echo 'Invalid SimplyDeck ref' >&2; exit 2; }
 tmp="$(mktemp -d)"

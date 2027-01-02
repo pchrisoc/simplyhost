@@ -1,15 +1,15 @@
 #!/usr/bin/env bash
-# SimplyDeck: Terminal file manager.
+# SimplyDeck: Modular application installer.
 # Deliberately delegates to the installed control center rather than duplicating it.
 set -Eeuo pipefail
 if ! command -v simplydeck >/dev/null 2>&1; then
   printf '%s\n' 'SimplyDeck is not installed. Run the installer as your normal user:' \
-    '  curl -fsSL https://scripts.simplyhost.org/simplydeck.sh -o /tmp/simplydeck.sh' \
-    '  bash /tmp/simplydeck.sh' >&2
+    '  curl -fsSL https://scripts.simplyhost.org/sd-install.sh -o /tmp/sd-install.sh' \
+    '  bash /tmp/sd-install.sh' >&2
   exit 1
 fi
 # When launched with curl | bash, restore terminal input for checkbox menus.
 if [[ ! -t 0 ]] && ( : </dev/tty ) 2>/dev/null; then
-  exec simplydeck files "$@" </dev/tty
+  exec simplydeck apps "$@" </dev/tty
 fi
-exec simplydeck files "$@"
+exec simplydeck apps "$@"

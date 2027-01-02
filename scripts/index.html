@@ -20,7 +20,20 @@
     .platform-button svg { width: 1.4rem; height: 1.4rem; }
     .sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
     ul { list-style: none; padding: 0; }
-    #scripts { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 20rem), 1fr)); gap: .75rem; }
+    #scripts { display: flex; flex-direction: column; gap: 2.25rem; }
+    .catalog-tabs { display: flex; flex-wrap: wrap; gap: .4rem; margin: 1rem 0 .5rem; }
+    .catalog-tab { padding: .45rem .9rem; border: 1px solid light-dark(#c5ccd5, #394351); border-radius: .45rem; background: transparent; color: inherit; }
+    .catalog-tab[aria-pressed="true"] { color: light-dark(#1756a9, #92c5ff); background: light-dark(#e2edff, #19354b); border-color: currentColor; }
+    .catalog-section { min-width: 0; }
+    .catalog-section > h2 { font-size: 1.4rem; margin: 0 0 .2rem; }
+    .catalog-section > p { margin: 0 0 1rem; color: light-dark(#526071, #a8b6c6); font-size: .9rem; }
+    .catalog-group { margin-top: 1.25rem; }
+    .catalog-group h3 { margin: 0 0 .65rem; font-size: 1rem; }
+    .script-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 20rem), 1fr)); gap: .65rem; margin: 0; }
+    .catalog-section + .catalog-section { border-top: 1px solid light-dark(#c5ccd5, #394351); padding-top: 1.75rem; }
+    .selection-summary { display: flex; align-items: baseline; justify-content: space-between; gap: 1rem; margin-top: .5rem; font-size: .85rem; }
+    #clear-selection { background: none; border: 0; padding: .25rem 0; color: light-dark(#1756a9, #92c5ff); text-decoration: underline; }
+    #clear-selection:disabled { visibility: hidden; }
     .script-card { display: flex; align-items: stretch; border: 1px solid light-dark(#c5ccd5, #394351); border-radius: .5rem; overflow: hidden; }
     .script-card:hover { background: light-dark(#f1f5f9, #202833); }
     .script-card:has(.script-select[aria-pressed="true"]) { color: light-dark(#1756a9, #92c5ff); background: light-dark(#e2edff, #19354b); border-color: currentColor; }
@@ -60,7 +73,7 @@
     </header>
     <p>Select script boxes to add their run commands below. Use ↗ to view the source.</p>
     <p id="platform-status" class="sr-only" role="status">Choose the system where you will run the script. Unsupported scripts are hidden.</p>
-    <p>The list loads automatically from the repository’s main branch, including subfolders.</p>
+
     <div class="command-block">
       <pre><code id="commands"># Select a script below to get its run command.</code></pre>
       <button id="copy" type="button" aria-label="Copy commands" title="Copy commands" disabled>
@@ -68,14 +81,20 @@
       </button>
     </div>
     <span id="copy-status" role="status"></span>
+    <div class="selection-summary"><span id="selection-count" aria-live="polite">No scripts selected</span><button type="button" id="clear-selection" disabled>Clear selection</button></div>
     <div class="scripts-heading">
       <h2>Available scripts</h2>
       <button id="refresh" type="button" aria-label="Reload scripts" title="Reload scripts">
         <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 7v5h-5"/><path d="M20 12a8 8 0 1 0-2.3 5.7"/></svg>
       </button>
     </div>
+    <nav id="catalog-tabs" class="catalog-tabs" aria-label="Script categories">
+      <button class="catalog-tab" type="button" data-category="all" aria-pressed="true">All scripts</button>
+      <button class="catalog-tab" type="button" data-category="host" aria-pressed="false">SimplyHost</button>
+      <button class="catalog-tab" type="button" data-category="deck" aria-pressed="false">SimplyDeck</button>
+    </nav>
     <p id="list-status" role="status">Loading scripts…</p>
-    <ul id="scripts"></ul>
+    <div id="scripts"></div>
     <noscript><p>Enable JavaScript or browse the scripts using the GitHub link below.</p></noscript>
   </main>
   <footer><a href="https://github.com/pchrisoc/simplyhost/tree/main/scripts">View on GitHub</a></footer>
@@ -101,6 +120,165 @@
     } catch {}
     let scriptNames = [];
     let commandText = '';
+    let selectedCategory = 'all';
+    const selectedScripts = new Set();
+    const catalogTabs = document.getElementById('catalog-tabs');
+    const selectionCount = document.getElementById('selection-count');
+    const clearSelection = document.getElementById('clear-selection');
+    const deckGroups = [
+      [
+        "Setup",
+        [
+          [
+            "install",
+            "Install or update SimplyDeck"
+          ]
+        ]
+      ],
+      [
+        "System & maintenance",
+        [
+          [
+            "doctor",
+            "Diagnostics and repair"
+          ],
+          [
+            "update",
+            "Software and firmware updates"
+          ],
+          [
+            "backup",
+            "Configuration backup and restore"
+          ],
+          [
+            "power",
+            "Battery and power profiles"
+          ],
+          [
+            "desktop",
+            "Wayland and dashboard"
+          ],
+          [
+            "clean",
+            "Safe storage cleanup"
+          ],
+          [
+            "status",
+            "Live resource monitor"
+          ]
+        ]
+      ],
+      [
+        "Networking & connectivity",
+        [
+          [
+            "wifi",
+            "Wi-Fi connections"
+          ],
+          [
+            "network",
+            "Network diagnostics"
+          ],
+          [
+            "vpn",
+            "WireGuard VPN"
+          ],
+          [
+            "hotspot",
+            "Portable hotspot"
+          ],
+          [
+            "ssh",
+            "Saved SSH connections"
+          ],
+          [
+            "bluetooth",
+            "Bluetooth devices"
+          ]
+        ]
+      ],
+      [
+        "Hardware & field tools",
+        [
+          [
+            "hardware",
+            "Connected hardware discovery"
+          ],
+          [
+            "gps",
+            "GPS and route recording"
+          ],
+          [
+            "mesh",
+            "Meshtastic message and node tools"
+          ],
+          [
+            "sensors",
+            "Environmental and motion sensors"
+          ],
+          [
+            "arduino",
+            "Arduino serial and development"
+          ],
+          [
+            "maps",
+            "Offline maps"
+          ],
+          [
+            "weather",
+            "Local weather readings"
+          ],
+          [
+            "radio",
+            "Radio device management"
+          ]
+        ]
+      ],
+      [
+        "Utilities & customization",
+        [
+          [
+            "notes",
+            "Offline field journal"
+          ],
+          [
+            "files",
+            "Terminal file manager"
+          ],
+          [
+            "sync",
+            "SimplyHost synchronization"
+          ],
+          [
+            "security",
+            "Optional YubiKey tools"
+          ],
+          [
+            "apps",
+            "Modular application installer"
+          ],
+          [
+            "display",
+            "Screen brightness and outputs"
+          ],
+          [
+            "theme",
+            "Terminal theme and prompt"
+          ]
+        ]
+      ]
+    ];
+    const deckDetails = new Map(deckGroups.flatMap(([, items]) => items.map(([id, label]) => ['sd-' + id + '.sh', label])));
+    function isDeck(name) { return /^sd-[a-z0-9-]+\.sh$/.test(name); }
+    function isLegacyDeck(name) { return /^simplydeck(?:-[a-z0-9-]+)?\.sh$/.test(name); }
+    function inCategory(name) { return selectedCategory === 'all' || (selectedCategory === 'deck' ? isDeck(name) : !isDeck(name)); }
+    function orderedNames(names) {
+      const namesSet = new Set(names);
+      const host = names.filter(name => !isDeck(name));
+      const known = Array.from(deckDetails.keys()).filter(name => namesSet.has(name));
+      const unknown = names.filter(name => isDeck(name) && !deckDetails.has(name));
+      return [...host, ...known, ...unknown];
+    }
 
     function encodedPath(path) {
       return path.split('/').map(segment => encodeURIComponent(segment).replace(/[!'()*]/g,
@@ -112,7 +290,7 @@
     function isScript(entry) {
       if (entry.type !== 'blob' || !entry.path.startsWith('scripts/')) return false;
       const name = entry.path.slice('scripts/'.length);
-      if (!name || name.startsWith('tools/') || name.split('/').some(segment => segment.startsWith('.'))) return false;
+      if (!name || isLegacyDeck(name) || name.startsWith('tools/') || name.split('/').some(segment => segment.startsWith('.'))) return false;
       return scriptExtensions.has(extension(name)) || entry.mode === '100755';
     }
     function variant(name) {
@@ -126,8 +304,7 @@
         return null;
       }
       if (['ps1', 'bat', 'cmd', 'vbs', 'wsf'].includes(ext)) return null;
-      if (name === 'simplydeck.sh') return {file: name, arguments: '', note: 'DietPi / Raspberry Pi installer'};
-      if (/^simplydeck-[a-z]+\.sh$/.test(name)) return {file: name, arguments: '', note: 'DietPi / Raspberry Pi · SimplyDeck installed'};
+      if (isDeck(name)) return {file: name, arguments: '', note: deckDetails.get(name) || 'SimplyDeck utility'};
       return {file: name, arguments: '', note: name === 'iterm2.sh' ? 'macOS only' : name === 'docker.sh' ? 'Debian / Ubuntu only' : ''};
     }
     function availableScripts() {
@@ -152,7 +329,7 @@
         return '';
       }
       const shell = {sh: 'bash', bash: 'bash', zsh: 'zsh', fish: 'fish'}[ext];
-      if (shell && /^simplydeck(?:-[a-z]+)?\.sh$/.test(name)) return 'curl -fsSL ' + url + ' -o /tmp/' + downloadName + ' && bash /tmp/' + downloadName;
+      if (shell && isDeck(name)) return 'curl -fsSL ' + url + ' -o /tmp/' + downloadName + ' && bash /tmp/' + downloadName;
       if (shell) return 'curl -fsSL ' + url + ' | ' + shell;
       const runtime = {py: 'python3', js: 'node', mjs: 'node', cjs: 'node', rb: 'ruby', pl: 'perl', php: 'php', lua: 'lua', r: 'Rscript', swift: 'swift'}[ext];
       const download = 'curl -fsSL ' + url + ' -o ' + downloadName;
@@ -160,55 +337,114 @@
       return '# Download and review; use the interpreter required by this script:\n' + download;
     }
     function updateCommands() {
-      commandText = Array.from(scriptsList.querySelectorAll('button[data-script-name][aria-pressed="true"]'))
-        .map(button => runCommand(button.dataset.scriptName)).join('\n\n');
+      const names = orderedNames(availableScripts()).filter(name => selectedScripts.has(name));
+      commandText = names.map(runCommand).join('\n\n');
       commands.textContent = commandText || '# Select a script below to get its run command.';
       copyButton.disabled = !commandText;
+      clearSelection.disabled = names.length === 0;
+      const hidden = names.filter(name => !inCategory(name)).length;
+      selectionCount.textContent = names.length ? names.length + ' selected' + (hidden ? ' (' + hidden + ' in another category)' : '') : 'No scripts selected';
       copyStatus.textContent = '';
     }
+    function scriptCard(name) {
+      const row = document.createElement('li');
+      row.className = 'script-card';
+      const button = document.createElement('button');
+      button.type = 'button';
+      button.className = 'script-select';
+      button.dataset.scriptName = name;
+      button.setAttribute('aria-label', 'Select ' + name);
+      button.setAttribute('aria-pressed', String(selectedScripts.has(name)));
+      const label = document.createElement('span');
+      label.className = 'script-name';
+      label.textContent = selectedPlatform === 'windows' && name.endsWith('.sh') ? name.slice(0, -3) : name;
+      button.append(label);
+      const link = document.createElement('a');
+      const choice = variant(name);
+      link.href = scriptRoot + encodedPath(choice.file);
+      link.className = 'script-source';
+      link.textContent = '↗';
+      link.title = 'View source: ' + name;
+      link.setAttribute('aria-label', 'View source for ' + name);
+      if (choice.note) {
+        const note = document.createElement('span');
+        note.className = 'platform-note';
+        note.textContent = choice.note;
+        button.append(note);
+      }
+      row.append(button, link);
+      return row;
+    }
+    function grid(names) {
+      const list = document.createElement('ul');
+      list.className = 'script-grid';
+      list.append(...names.map(scriptCard));
+      return list;
+    }
+    function section(name, detail) {
+      const el = document.createElement('section');
+      el.className = 'catalog-section';
+      el.dataset.section = name === 'SimplyDeck' ? 'deck' : 'host';
+      const title = document.createElement('h2');
+      title.textContent = name;
+      el.append(title);
+      if (detail) {
+        const note = document.createElement('p');
+        note.textContent = detail;
+        el.append(note);
+      }
+      return el;
+    }
+    function group(title, names) {
+      const el = document.createElement('section');
+      el.className = 'catalog-group';
+      const heading = document.createElement('h3');
+      heading.textContent = title;
+      el.append(heading, grid(names));
+      return el;
+    }
     function renderScripts(names) {
-      const selected = new Set(Array.from(scriptsList.querySelectorAll('button[data-script-name][aria-pressed="true"]'))
-        .map(button => button.dataset.scriptName));
-      const rows = names.map(name => {
-        const row = document.createElement('li');
-        row.className = 'script-card';
-        const button = document.createElement('button');
-        button.type = 'button';
-        button.className = 'script-select';
-        button.dataset.scriptName = name;
-        button.setAttribute('aria-label', 'Select ' + name);
-        button.setAttribute('aria-pressed', String(selected.has(name)));
-        const label = document.createElement('span');
-        label.className = 'script-name';
-        label.textContent = selectedPlatform === 'windows' && name.endsWith('.sh') ? name.slice(0, -3) : name;
-        button.append(label);
-        const link = document.createElement('a');
-        const choice = variant(name);
-        link.href = scriptRoot + encodedPath(choice.file);
-        link.className = 'script-source';
-        link.textContent = '↗';
-        link.title = 'View source: ' + name;
-        link.setAttribute('aria-label', 'View source for ' + name);
-        if (choice.note) {
-          const note = document.createElement('span');
-          note.className = 'platform-note';
-          note.textContent = choice.note;
-          button.append(note);
+      const sections = [];
+      const hosts = names.filter(name => !isDeck(name));
+      const decks = names.filter(isDeck);
+      if (hosts.length) {
+        const host = section('SimplyHost', 'Server administration, development and maintenance.');
+        host.append(grid(hosts));
+        sections.push(host);
+      }
+      if (decks.length) {
+        const deck = section('SimplyDeck', 'DietPi / Raspberry Pi. Install SimplyDeck first, then run any utility with its interactive checkbox menu.');
+        const available = new Set(decks);
+        for (const [title, items] of deckGroups) {
+          const names = items.map(([id]) => 'sd-' + id + '.sh').filter(name => available.has(name));
+          if (names.length) deck.append(group(title, names));
         }
-        row.append(button, link);
-        return row;
-      });
-      scriptsList.replaceChildren(...rows);
+        const others = decks.filter(name => !deckDetails.has(name));
+        if (others.length) deck.append(group('Other SimplyDeck tools', others));
+        sections.push(deck);
+      }
+      scriptsList.replaceChildren(...sections);
       updateCommands();
     }
     function renderPlatform() {
       for (const button of platformChoice.querySelectorAll('button')) button.setAttribute('aria-pressed', String(button.dataset.platform === selectedPlatform));
-      const names = availableScripts();
+      const available = availableScripts();
+      const availableSet = new Set(available);
+      for (const name of selectedScripts) if (!availableSet.has(name)) selectedScripts.delete(name);
+      const deckAvailable = selectedPlatform !== 'windows';
+      if (!deckAvailable && selectedCategory === 'deck') selectedCategory = 'all';
+      for (const button of catalogTabs.querySelectorAll('button')) {
+        button.disabled = button.dataset.category === 'deck' && !deckAvailable;
+        button.title = button.disabled ? 'SimplyDeck requires Linux / DietPi' : '';
+        button.setAttribute('aria-pressed', String(button.dataset.category === selectedCategory));
+      }
+      const names = orderedNames(available).filter(inCategory);
       renderScripts(names);
       platformStatus.textContent = selectedPlatform === 'windows'
-        ? 'Native PowerShell commands. Linux-only Docker installation and macOS-only iTerm2 setup are hidden. No WSL required.'
-        : 'Bash commands for macOS / Linux. Tools limited to one system are labeled.';
-      listStatus.textContent = names.length + ' scripts available for ' + (selectedPlatform === 'windows' ? 'Windows.' : 'macOS / Linux.');
+        ? 'Native PowerShell commands. Linux-only tools are hidden. No WSL required.'
+        : 'Bash commands for macOS / Linux. SimplyDeck requires DietPi or a compatible Linux device.';
+      const categoryName = selectedCategory === 'deck' ? ' SimplyDeck' : selectedCategory === 'host' ? ' SimplyHost' : '';
+      listStatus.textContent = names.length + categoryName + ' scripts available for ' + (selectedPlatform === 'windows' ? 'Windows.' : 'macOS / Linux.');
     }
     async function loadScripts() {
       refreshButton.disabled = true;
@@ -242,8 +478,20 @@
     scriptsList.addEventListener('click', event => {
       const button = event.target.closest('button[data-script-name]');
       if (!button) return;
-      button.setAttribute('aria-pressed', String(button.getAttribute('aria-pressed') !== 'true'));
+      const name = button.dataset.scriptName;
+      if (selectedScripts.has(name)) selectedScripts.delete(name); else selectedScripts.add(name);
+      button.setAttribute('aria-pressed', String(selectedScripts.has(name)));
       updateCommands();
+    });
+    catalogTabs.addEventListener('click', event => {
+      const button = event.target.closest('button[data-category]');
+      if (!button || button.disabled) return;
+      selectedCategory = button.dataset.category;
+      renderPlatform();
+    });
+    clearSelection.addEventListener('click', () => {
+      selectedScripts.clear();
+      renderPlatform();
     });
     refreshButton.addEventListener('click', loadScripts);
     copyButton.addEventListener('click', async () => {

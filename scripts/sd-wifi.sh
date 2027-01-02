@@ -1,15 +1,15 @@
 #!/usr/bin/env bash
-# SimplyDeck: Wayland and dashboard management.
+# SimplyDeck: Wi-Fi connections.
 # Deliberately delegates to the installed control center rather than duplicating it.
 set -Eeuo pipefail
 if ! command -v simplydeck >/dev/null 2>&1; then
   printf '%s\n' 'SimplyDeck is not installed. Run the installer as your normal user:' \
-    '  curl -fsSL https://scripts.simplyhost.org/simplydeck.sh -o /tmp/simplydeck.sh' \
-    '  bash /tmp/simplydeck.sh' >&2
+    '  curl -fsSL https://scripts.simplyhost.org/sd-install.sh -o /tmp/sd-install.sh' \
+    '  bash /tmp/sd-install.sh' >&2
   exit 1
 fi
 # When launched with curl | bash, restore terminal input for checkbox menus.
 if [[ ! -t 0 ]] && ( : </dev/tty ) 2>/dev/null; then
-  exec simplydeck desktop "$@" </dev/tty
+  exec simplydeck wifi "$@" </dev/tty
 fi
-exec simplydeck desktop "$@"
+exec simplydeck wifi "$@"

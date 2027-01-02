@@ -38,7 +38,7 @@ Each recurring Windows tool offers to save a `sh-NAME` command in `$PROFILE.Curr
 
 ## Available tools
 
-For the separate DietPi/Raspberry Pi field computer, run `simplydeck.sh` as the intended normal user. It opens the interactive SimplyDeck module menu and delegates to [pchrisoc/SimplyDeck](https://github.com/pchrisoc/SimplyDeck), rather than modifying the standalone Neovim installer. `bash -s -- --profile simplydeck --dry-run` previews a piped setup; `--apply` explicitly authorizes installation. See the SimplyDeck installation guide for module deselection, rollback and optional YubiKey tools.
+For the separate DietPi/Raspberry Pi field computer, run `sd-install.sh` as the intended normal user. It opens the interactive SimplyDeck module menu and delegates to [pchrisoc/SimplyDeck](https://github.com/pchrisoc/SimplyDeck), rather than modifying the standalone Neovim installer. `bash -s -- --profile simplydeck --dry-run` previews a piped setup; `--apply` explicitly authorizes installation. See the SimplyDeck installation guide for module deselection, rollback and optional YubiKey tools.
 
 | Script | Usage and behavior |
 | --- | --- |
@@ -61,45 +61,47 @@ For the separate DietPi/Raspberry Pi field computer, run `simplydeck.sh` as the 
 
 ### SimplyDeck utilities (DietPi / Raspberry Pi)
 
-Install or update using [simplydeck.sh](https://scripts.simplyhost.org/simplydeck.sh) first. Each of the 28 launchers below invokes the installed canonical `simplydeck` command with the same checkbox menu and explicit action flags. They do not install software automatically or overwrite the existing SimplyHost server scripts. Run as your normal user; changing actions require confirmation or `--apply`.
+Use the **SimplyDeck** category in the web catalog to browse utilities grouped by function. Previous SimplyDeck script URLs redirect to their corresponding `sd-*.sh` names.
+
+Install or update using [sd-install.sh](https://scripts.simplyhost.org/sd-install.sh) first. Each of the 28 launchers below invokes the installed canonical `simplydeck` command with the same checkbox menu and explicit action flags. They do not install software automatically or overwrite the existing SimplyHost server scripts. Run as your normal user; changing actions require confirmation or `--apply`.
 
 ```bash
-curl -fsSL https://scripts.simplyhost.org/simplydeck-power.sh -o /tmp/simplydeck-power.sh
-bash /tmp/simplydeck-power.sh
+curl -fsSL https://scripts.simplyhost.org/sd-power.sh -o /tmp/sd-power.sh
+bash /tmp/sd-power.sh
 # Explicit preview without changes:
-bash /tmp/simplydeck-power.sh --select status --dry-run
+bash /tmp/sd-power.sh --select status --dry-run
 ```
 
 | Hosted script | Function |
 | --- | --- |
-| [simplydeck-doctor.sh](https://scripts.simplyhost.org/simplydeck-doctor.sh) | System diagnostics and repair |
-| [simplydeck-update.sh](https://scripts.simplyhost.org/simplydeck-update.sh) | Software and firmware updates |
-| [simplydeck-backup.sh](https://scripts.simplyhost.org/simplydeck-backup.sh) | Configuration backup and restoration |
-| [simplydeck-power.sh](https://scripts.simplyhost.org/simplydeck-power.sh) | Battery and power-saving profiles |
-| [simplydeck-desktop.sh](https://scripts.simplyhost.org/simplydeck-desktop.sh) | Wayland and dashboard management |
-| [simplydeck-clean.sh](https://scripts.simplyhost.org/simplydeck-clean.sh) | Safe storage cleanup |
-| [simplydeck-status.sh](https://scripts.simplyhost.org/simplydeck-status.sh) | Live system resource monitor |
-| [simplydeck-wifi.sh](https://scripts.simplyhost.org/simplydeck-wifi.sh) | Wi-Fi connection manager (NetworkManager) |
-| [simplydeck-network.sh](https://scripts.simplyhost.org/simplydeck-network.sh) | Network diagnostics |
-| [simplydeck-vpn.sh](https://scripts.simplyhost.org/simplydeck-vpn.sh) | WireGuard VPN management |
-| [simplydeck-hotspot.sh](https://scripts.simplyhost.org/simplydeck-hotspot.sh) | Portable Wi-Fi hotspot (NetworkManager) |
-| [simplydeck-ssh.sh](https://scripts.simplyhost.org/simplydeck-ssh.sh) | Saved SSH connections |
-| [simplydeck-bluetooth.sh](https://scripts.simplyhost.org/simplydeck-bluetooth.sh) | Bluetooth device manager |
-| [simplydeck-hardware.sh](https://scripts.simplyhost.org/simplydeck-hardware.sh) | Connected hardware discovery |
-| [simplydeck-gps.sh](https://scripts.simplyhost.org/simplydeck-gps.sh) | GPS position and route recording |
-| [simplydeck-mesh.sh](https://scripts.simplyhost.org/simplydeck-mesh.sh) | Meshtastic messaging and nodes |
-| [simplydeck-sensors.sh](https://scripts.simplyhost.org/simplydeck-sensors.sh) | Environmental sensor readings |
-| [simplydeck-arduino.sh](https://scripts.simplyhost.org/simplydeck-arduino.sh) | Arduino serial and development tools |
-| [simplydeck-maps.sh](https://scripts.simplyhost.org/simplydeck-maps.sh) | Offline map management |
-| [simplydeck-weather.sh](https://scripts.simplyhost.org/simplydeck-weather.sh) | Local weather station readings |
-| [simplydeck-radio.sh](https://scripts.simplyhost.org/simplydeck-radio.sh) | Radio device management |
-| [simplydeck-notes.sh](https://scripts.simplyhost.org/simplydeck-notes.sh) | Offline notes and field journal |
-| [simplydeck-files.sh](https://scripts.simplyhost.org/simplydeck-files.sh) | Terminal file manager |
-| [simplydeck-sync.sh](https://scripts.simplyhost.org/simplydeck-sync.sh) | SimplyHost data synchronization |
-| [simplydeck-security.sh](https://scripts.simplyhost.org/simplydeck-security.sh) | Optional YubiKey management |
-| [simplydeck-apps.sh](https://scripts.simplyhost.org/simplydeck-apps.sh) | Modular application installer |
-| [simplydeck-display.sh](https://scripts.simplyhost.org/simplydeck-display.sh) | Screen brightness and configuration |
-| [simplydeck-theme.sh](https://scripts.simplyhost.org/simplydeck-theme.sh) | Terminal appearance and customization |
+| [sd-doctor.sh](https://scripts.simplyhost.org/sd-doctor.sh) | System diagnostics and repair |
+| [sd-update.sh](https://scripts.simplyhost.org/sd-update.sh) | Software and firmware updates |
+| [sd-backup.sh](https://scripts.simplyhost.org/sd-backup.sh) | Configuration backup and restoration |
+| [sd-power.sh](https://scripts.simplyhost.org/sd-power.sh) | Battery and power-saving profiles |
+| [sd-desktop.sh](https://scripts.simplyhost.org/sd-desktop.sh) | Wayland and dashboard management |
+| [sd-clean.sh](https://scripts.simplyhost.org/sd-clean.sh) | Safe storage cleanup |
+| [sd-status.sh](https://scripts.simplyhost.org/sd-status.sh) | Live system resource monitor |
+| [sd-wifi.sh](https://scripts.simplyhost.org/sd-wifi.sh) | Wi-Fi connection manager (NetworkManager) |
+| [sd-network.sh](https://scripts.simplyhost.org/sd-network.sh) | Network diagnostics |
+| [sd-vpn.sh](https://scripts.simplyhost.org/sd-vpn.sh) | WireGuard VPN management |
+| [sd-hotspot.sh](https://scripts.simplyhost.org/sd-hotspot.sh) | Portable Wi-Fi hotspot (NetworkManager) |
+| [sd-ssh.sh](https://scripts.simplyhost.org/sd-ssh.sh) | Saved SSH connections |
+| [sd-bluetooth.sh](https://scripts.simplyhost.org/sd-bluetooth.sh) | Bluetooth device manager |
+| [sd-hardware.sh](https://scripts.simplyhost.org/sd-hardware.sh) | Connected hardware discovery |
+| [sd-gps.sh](https://scripts.simplyhost.org/sd-gps.sh) | GPS position and route recording |
+| [sd-mesh.sh](https://scripts.simplyhost.org/sd-mesh.sh) | Meshtastic messaging and nodes |
+| [sd-sensors.sh](https://scripts.simplyhost.org/sd-sensors.sh) | Environmental sensor readings |
+| [sd-arduino.sh](https://scripts.simplyhost.org/sd-arduino.sh) | Arduino serial and development tools |
+| [sd-maps.sh](https://scripts.simplyhost.org/sd-maps.sh) | Offline map management |
+| [sd-weather.sh](https://scripts.simplyhost.org/sd-weather.sh) | Local weather station readings |
+| [sd-radio.sh](https://scripts.simplyhost.org/sd-radio.sh) | Radio device management |
+| [sd-notes.sh](https://scripts.simplyhost.org/sd-notes.sh) | Offline notes and field journal |
+| [sd-files.sh](https://scripts.simplyhost.org/sd-files.sh) | Terminal file manager |
+| [sd-sync.sh](https://scripts.simplyhost.org/sd-sync.sh) | SimplyHost data synchronization |
+| [sd-security.sh](https://scripts.simplyhost.org/sd-security.sh) | Optional YubiKey management |
+| [sd-apps.sh](https://scripts.simplyhost.org/sd-apps.sh) | Modular application installer |
+| [sd-display.sh](https://scripts.simplyhost.org/sd-display.sh) | Screen brightness and configuration |
+| [sd-theme.sh](https://scripts.simplyhost.org/sd-theme.sh) | Terminal appearance and customization |
 
 Read the [SimplyDeck CLI documentation](https://github.com/pchrisoc/SimplyDeck/blob/main/docs/CLI.md) for dependencies, action IDs and parameters.
 
